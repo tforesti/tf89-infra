@@ -1,0 +1,12 @@
+---
+- name: Clone or update velov-pulse repository
+  ansible.builtin.git:
+    repo: "{{ velov_pulse_repo }}"
+    dest: "{{ velov_pulse_path }}"
+    version: "{{ velov_pulse_version }}"
+    update: true
+  become: true
+
+- name: Deploy velov-collector
+  ansible.builtin.import_tasks: collector.yml
+  tags: [velov-collector]

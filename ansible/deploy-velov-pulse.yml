@@ -1,0 +1,9 @@
+---
+- name: Deploy velov-pulse
+  hosts: all
+  vars_files:
+    - group_vars/velov_pulse.yml
+    - group_vars/secrets.yml
+  roles:
+    - role: velov_pulse
+      tags: [deploy, velov-pulse]

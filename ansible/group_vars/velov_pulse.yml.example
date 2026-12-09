@@ -1,0 +1,9 @@
+# Copier vers group_vars/velov_pulse.yml
+
+# Monorepo public : HTTPS (aucune clé). Un dossier par service.
+velov_pulse_repo: https://github.com/tforesti/velov-pulse.git
+velov_pulse_version: main
+velov_pulse_path: /srv/apps/velov-pulse
+
+velov_pulse_app_url: https://velov-pulse.tf89.fr
+velov_pulse_collector_http_port: 8082

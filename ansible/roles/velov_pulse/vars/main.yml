@@ -1,0 +1,5 @@
+---
+# velov-pulse est un monorepo : un dossier par service, chacun avec son compose.
+velov_pulse_collector_path: "{{ velov_pulse_path }}/velov-collector"
+# .env.deploy contient COMPOSE_FILE : chaque commande compose doit le passer.
+velov_pulse_compose: docker compose --env-file .env.deploy

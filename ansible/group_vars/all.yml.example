@@ -6,6 +6,10 @@ certbot_email: ""
 proxy_apps:
   - server_name: copro-health-map.tf89.fr
     upstream_port: 8080
+  - server_name: train-routes-explorer.tf89.fr
+    upstream_port: 8081
+  - server_name: velov-pulse.tf89.fr
+    upstream_port: 8082
 
 static_sites:
   - server_names:

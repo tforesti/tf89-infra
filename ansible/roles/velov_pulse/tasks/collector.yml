@@ -1,0 +1,56 @@
+---
+# Le .env du service est celui de Symfony (versionné) : les variables de compose
+# vont dans .env.deploy, ignoré par git et par le build Docker.
+- name: Deploy .env.deploy for velov-collector
+  ansible.builtin.template:
+    src: collector.env.deploy.j2
+    dest: "{{ velov_pulse_collector_path }}/.env.deploy"
+    mode: "0600"
+  become: true
+  no_log: true
+
+# Les deux images téléchargent les paquets Composer en parallèle : un échec réseau ponctuel arrive.
+- name: Build velov-collector images
+  ansible.builtin.command: "{{ velov_pulse_compose }} build"
+  args:
+    chdir: "{{ velov_pulse_collector_path }}"
+  become: true
+  register: collector_build
+  until: collector_build.rc == 0
+  retries: 2
+  delay: 10
+  changed_when: true
+
+- name: Start velov-collector database
+  ansible.builtin.command: "{{ velov_pulse_compose }} up -d --wait database"
+  args:
+    chdir: "{{ velov_pulse_collector_path }}"
+  become: true
+  changed_when: false
+
+# Avant de (re)lancer le scheduler, pour qu'un import ne tourne pas sur l'ancien schéma.
+- name: Run velov-collector migrations
+  ansible.builtin.command: >
+    {{ velov_pulse_compose }} run --rm --no-deps web
+    php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+  args:
+    chdir: "{{ velov_pulse_collector_path }}"
+  become: true
+  register: collector_migrate
+  changed_when: "'Already at the latest version' not in collector_migrate.stdout"
+
+- name: Start velov-collector containers
+  ansible.builtin.command: "{{ velov_pulse_compose }} up -d"
+  args:
+    chdir: "{{ velov_pulse_collector_path }}"
+  become: true
+  changed_when: true
+
+- name: Wait for velov-collector status page
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ velov_pulse_collector_http_port }}/status"
+    status_code: 200
+  register: collector_health
+  until: collector_health.status == 200
+  retries: 30
+  delay: 5
